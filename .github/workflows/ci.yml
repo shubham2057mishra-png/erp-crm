@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+      - run: npm install
+      - run: npm run build
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm install
+      - run: npm run build
+
+  # Deploy jobs are commented out — wire these up with your own hosting provider's
+  # deploy hook / CLI and repository secrets (RENDER_DEPLOY_HOOK, VERCEL_TOKEN, etc.)
+  # deploy-backend:
+  #   needs: backend-build
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - run: curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
